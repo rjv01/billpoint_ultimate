@@ -1,0 +1,289 @@
+<div class="dashboard-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar staff-sidebar">
+    <div class="sidebar-header">
+      <div class="logo"> BillPoint</div>
+      <div class="role-badge staff-badge">Staff Member</div>
+    </div>
+    
+    <nav class="nav-menu">
+      <button [class.active]="activeTab === 'billing'" (click)="activeTab = 'billing'" class="nav-item">
+        <span class="icon"></span> POS & Billing
+      </button>
+      <button [class.active]="activeTab === 'customers'" (click)="activeTab = 'customers'" class="nav-item">
+        <span class="icon"></span> Customers
+      </button>
+      <button [class.active]="activeTab === 'attendance'" (click)="activeTab = 'attendance'" class="nav-item">
+        <span class="icon"></span> Attendance
+      </button>
+    </nav>
+    
+    <div class="sidebar-footer">
+      <button class="btn-logout" (click)="logout()">
+        <span class="icon"></span> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <header class="top-header">
+      <h2>Staff Portal</h2>
+    </header>
+
+    <!-- ATTENDANCE TAB -->
+    <div class="content-body" *ngIf="activeTab === 'attendance'">
+      <div class="section-heading">
+        <h3>Daily Attendance</h3>
+        <p>Please log your shift start and end times.</p>
+      </div>
+
+      <div class="attendance-form card-form mb-4">
+        <div class="form-grid">
+          <div class="input-group">
+            <label>Date (Auto-generated)</label>
+            <input 
+            type="date" 
+            [(ngModel)]="attendance.date" 
+            readonly 
+            class="readonly-input"
+            maxlength="25"
+          >
+          </div>
+          <div class="input-group">
+            <label>Working Hours</label>
+            <input 
+            type="number" 
+            [(ngModel)]="attendance.workingHours" 
+            placeholder="Enter hours"
+            maxlength="25"
+          >
+          </div>
+          <div class="input-group">
+            <label>Security Code</label>
+            <input 
+            type="text" 
+            [(ngModel)]="attendance.attendanceCode" 
+            placeholder="Enter daily code" 
+            maxlength="25">
+          </div>
+          <button class="btn-primary mt-4 submit-attendance" (click)="markAttendance()">Submit Attendance</button>
+        </div>
+      </div>
+
+      <div class="section-heading mt-4">
+        <h3>Attendance History</h3>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Working Hours</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let record of attendanceHistory">
+              <td>{{ record.date }}</td>
+              <td>{{ record.workingHours }} hrs</td>
+              <td><span class="status-badge active">{{ record.status }}</span></td>
+            </tr>
+            <tr *ngIf="attendanceHistory.length === 0">
+              <td colspan="3" class="empty-state">No attendance records found.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CUSTOMERS TAB -->
+    <div class="content-body" *ngIf="activeTab === 'customers'">
+      <div class="section-heading">
+        <h3>Register New Customer</h3>
+      </div>
+      
+      <div class="card-form mb-4">
+        <form #customerForm="ngForm" (ngSubmit)="customerForm.valid && addCustomer()">
+          <div class="form-grid">
+            <div class="input-group">
+              <input type="text" name="name" [(ngModel)]="newCustomer.name" placeholder="Customer Name" required #cname="ngModel" maxlength="25">
+              <div *ngIf="cname.invalid && cname.touched" class="error-text small text-danger">Name is required</div>
+            </div>
+            <!-- <div class="input-group">
+              <input type="text" name="phone" [(ngModel)]="newCustomer.phone" placeholder="Phone (10 digits)" required pattern="^[6-9][0-9]$" #cphone="ngModel">
+              <div *ngIf="cphone.invalid && cphone.touched" class="error-text small text-danger">Invalid phone (10 digits)</div>
+            </div> -->
+            <div class="input-group">
+              <input
+                type="tel"
+                name="phone"
+                [(ngModel)]="newCustomer.phone"
+                placeholder="e.g. 9876543210"
+                required
+                pattern="^[6-9][0-9]{9}$"
+                #phone="ngModel"
+              />
+              <div *ngIf="phone.errors?.['pattern'] && phone.touched" class="error-text">Phone must be exactly 10 digits.</div>
+              <div *ngIf="phone.errors?.['required'] && phone.touched" class="error-text">Phone is required.</div>
+            </div>
+            <div class="input-group">
+              <input type="email" name="email" [(ngModel)]="newCustomer.email" placeholder="Email (Optional)" email #cemail="ngModel">
+              <div *ngIf="cemail.invalid && cemail.touched" class="error-text small text-danger">Invalid email</div>
+            </div>
+            <button type="submit" class="btn-primary" [disabled]="customerForm.invalid">Register</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- BILLING TAB -->
+    <div class="content-body" *ngIf="activeTab === 'billing'">
+      <div class="pos-layout">
+        <!-- Main POS Area (Products) -->
+        <div class="pos-products">
+          <div class="customer-search mb-4">
+            <input type="text" [(ngModel)]="customerPhoneSearch" placeholder="Search Customer by Phone" maxlength="12">
+            <button class="btn-primary" (click)="searchCustomer()">Find</button>
+          </div>
+
+          <div *ngIf="selectedCustomer" class="active-customer mb-4">
+            Billing for: <strong>{{selectedCustomer.name}}</strong> ({{selectedCustomer.phone}})
+          </div>
+
+          <div class="product-grid">
+            <div class="product-card" *ngFor="let product of products">
+              <div class="p-name">{{product.name}}</div>
+              <div class="p-price">Rs. {{product.price}}</div>
+              <div class="p-stock small text-muted">Stock: {{product.stockQuantity}}</div>
+              <button 
+                class="btn-sm btn-primary mt-2" 
+                (click)="addToCart(product)"
+                [disabled]="getCartQty(product.id) >= product.stockQuantity"
+              >{{ getCartQty(product.id) >= product.stockQuantity ? 'Out of Stock' : 'Add to Cart' }}</button>
+            </div>
+            <div *ngIf="products.length === 0" class="empty-state">No products found for this shop.</div>
+          </div>
+
+          <!-- Recent Bills Section -->
+          <div class="recent-bills-section mt-5" *ngIf="recentBills.length > 0">
+            <h3>Today's Recent Bills</h3>
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Bill ID</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let bill of recentBills">
+                    <td>#{{bill.id}}</td>
+                    <td>{{bill.customer?.name || 'Walk-in'}}</td>
+                    <td>Rs. {{bill.finalAmount}}</td>
+                    <td>
+                      <button class="btn-sm btn-outline-primary" (click)="downloadInvoice(bill.id)">
+                        Download Invoice
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkout Sidebar -->
+        <div class="checkout-panel">
+          <h3>Current Cart</h3>
+          <div class="cart-items">
+            <div class="cart-item" *ngFor="let item of cart; let i = index">
+              <div class="item-main">
+                <div class="item-name">{{item.product.name}}</div>
+                <div class="item-price-unit">Rs. {{item.pricePerUnit}}</div>
+              </div>
+              <div class="item-controls">
+                <button class="qty-btn" (click)="updateQuantity(i, -1)">-</button>
+                <span class="qty-val">{{item.quantity}}</span>
+                <button class="qty-btn" (click)="updateQuantity(i, 1)">+</button>
+              </div>
+              <div class="item-total">
+                Rs. {{item.totalPrice}}
+              </div>
+              <button class="remove-btn" (click)="removeFromCart(i)">&times;</button>
+            </div>
+            <div *ngIf="cart.length === 0" class="empty-state">
+              <div class="empty-text">🛒 Empty Cart</div>
+            </div>
+          </div>
+
+          <div class="checkout-summary">
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span class="val">Rs. {{cartTotal}}</span>
+            </div>
+            <div class="summary-line discount-row">
+              <div class="discount-config">
+                <select [(ngModel)]="discountType">
+                  <option value="PERCENTAGE">Discount %</option>
+                  <option value="AMOUNT">Discount Rs.</option>
+                </select>
+                <input type="number" [(ngModel)]="discountInput" class="discount-input" placeholder="0">
+              </div>
+              <span class="val text-danger">- Rs. {{discountAmount}}</span>
+            </div>
+            <div class="summary-line total">
+              <span>Final Amount</span>
+              <span class="val">Rs. {{finalAmount}}</span>
+            </div>
+
+            <div class="payment-mode mt-3">
+              <select [(ngModel)]="paymentMode">
+                <option value="CASH">Cash</option>
+                <option value="CARD">Card</option>
+                <option value="UPI">UPI</option>
+              </select>
+            </div>
+
+            <button class="btn-primary w-100 mt-3 p-3 font-bold text-lg" (click)="generateBill()">
+              Complete Billing
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- QR PAYMENT MODAL -->
+  <div class="modal-overlay" *ngIf="showQRModal">
+    <div class="qr-modal animate-pop">
+      <div class="modal-header">
+        <h3>Payment Simulation</h3>
+        <button class="close-btn" (click)="showQRModal = false" [disabled]="paymentProcessing">&times;</button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="qr-container" [class.paid]="paymentSuccess">
+          <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=BillPoint_Payment" alt="QR Code">
+          <p>Scan to pay <strong>Rs. {{finalAmount}}</strong></p>
+        </div>
+
+        <div class="payment-status">
+          <div *ngIf="paymentProcessing" class="processing">
+            <div class="spinner"></div>
+            <p>Processing payment...</p>
+          </div>
+          
+          <div *ngIf="paymentSuccess" class="success-msg">
+            <div class="success-icon">✓</div>
+            <h4>Payment Successful!</h4>
+            <p>Bill ID: BP-{{finalAmount + 100}}0</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
