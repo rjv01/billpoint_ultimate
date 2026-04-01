@@ -571,3 +571,28 @@
     }
   }
 }
+
+/* Ensure consistent alignment across all tables */
+.table-container table th,
+.table-container table td {
+  text-align: left;
+  vertical-align: middle;
+}
+
+/* First column (IDs, Dates) slightly bold for consistency */
+.table-container table td:first-child {
+  font-weight: 500;
+}
+
+/* Center align status & action columns */
+.table-container table th:last-child,
+.table-container table td:last-child {
+  text-align: center;
+}
+
+/* Optional: center specific columns like status */
+.table-container .status-badge {
+  display: inline-block;
+  text-align: center;
+  min-width: 70px;
+}

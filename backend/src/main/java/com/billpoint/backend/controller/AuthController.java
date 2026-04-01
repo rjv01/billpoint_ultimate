@@ -92,16 +92,7 @@
 
 package com.billpoint.backend.controller;
 
-import com.billpoint.backend.dto.JwtResponse;
-import com.billpoint.backend.dto.LoginRequest;
-import com.billpoint.backend.dto.MessageResponse;
-import com.billpoint.backend.dto.SignupRequest;
-import com.billpoint.backend.model.User;
-import com.billpoint.backend.model.ShopRequest;
-import com.billpoint.backend.repository.ShopRequestRepository;
-import com.billpoint.backend.repository.UserRepository;
-import com.billpoint.backend.security.JwtUtils;
-import com.billpoint.backend.security.UserDetailsImpl;
+import java.time.LocalDateTime;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -110,10 +101,24 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.billpoint.backend.dto.JwtResponse;
+import com.billpoint.backend.dto.LoginRequest;
+import com.billpoint.backend.dto.MessageResponse;
+import com.billpoint.backend.dto.SignupRequest;
+import com.billpoint.backend.model.ShopRequest;
+import com.billpoint.backend.model.User;
+import com.billpoint.backend.repository.ShopRequestRepository;
+import com.billpoint.backend.repository.UserRepository;
+import com.billpoint.backend.security.JwtUtils;
+import com.billpoint.backend.security.UserDetailsImpl;
 
 import jakarta.validation.Valid;
-import java.time.LocalDateTime;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -226,7 +231,7 @@ public class AuthController {
         userRepository.save(user);
 
         return ResponseEntity.ok(
-                new MessageResponse("User registered successfully! Please wait for admin approval.")
+                new MessageResponse("Customer registered successfully!")
         );
     }
 }

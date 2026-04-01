@@ -49,7 +49,10 @@
         <div class="form-grid">
           <input type="text" [(ngModel)]="newProduct.name" placeholder="Product Name">
           <input type="text" [(ngModel)]="newProduct.sku" placeholder="SKU">
-          <input type="number" [(ngModel)]="newProduct.price" placeholder="Price">
+          <input type="number" [(ngModel)]="newProduct.price" min="0" placeholder="Price">
+          <!-- <div *ngIf="newProduct.price.invalid && newProduct.price.touched">
+            Price cannot be negative
+          </div> -->
           <input type="number" [(ngModel)]="newProduct.stockQuantity" placeholder="Stock Qty">
           <button class="btn-primary" (click)="addProduct()">Add Product</button>
         </div>

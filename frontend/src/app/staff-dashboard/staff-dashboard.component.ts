@@ -219,6 +219,10 @@ export class StaffDashboardComponent implements OnInit {
   }
 
   get discountAmount() {
+    if (this.discountInput < 0) {
+      this.toast.error('Discount cannot be negative');
+      this.discountInput = 0;
+    }
     if (this.discountType === 'PERCENTAGE') {
       return (this.cartTotal * this.discountInput) / 100;
     }

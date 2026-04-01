@@ -230,7 +230,7 @@
                   <option value="PERCENTAGE">Discount %</option>
                   <option value="AMOUNT">Discount Rs.</option>
                 </select>
-                <input type="number" [(ngModel)]="discountInput" class="discount-input" placeholder="0">
+                <input type="number" [(ngModel)]="discountInput" class="discount-input" min="0" placeholder="0">
               </div>
               <span class="val text-danger">- Rs. {{discountAmount}}</span>
             </div>

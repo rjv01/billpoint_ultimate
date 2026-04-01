@@ -65,6 +65,10 @@ export class ShopOwnerDashboardComponent implements OnInit {
   }
 
   addProduct() {
+    if (this.newProduct.price < 0) {
+      this.toast.error('Price cannot be negative');
+      return;
+    }
     this.http.post(`${this.apiUrl}/shop-owner/products`, this.newProduct).subscribe(() => {
       this.toast.success('Product added');
       this.newProduct = {};
@@ -100,6 +104,10 @@ export class ShopOwnerDashboardComponent implements OnInit {
   }
 
   addOffer() {
+    if (this.newOffer.discountPercentage < 0) {
+      this.toast.error('Discount cannot be negative');
+      return;
+    }
     this.http.post(`${this.apiUrl}/offers`, this.newOffer).subscribe(() => {
       this.toast.success('Offer added');
       this.newOffer = {};

@@ -26,6 +26,7 @@
   <main class="main-content">
     <header class="top-header">
       <h2>My Dashboard</h2>
+      
     </header>
 
     <!-- PURCHASE HISTORY -->
@@ -78,9 +79,11 @@
         <div class="offer-card" *ngFor="let offer of offers">
           <div class="discount-circle">{{offer.discountPercentage}}%<br>OFF</div>
           <h4>{{offer.title}}</h4>
-          <p class="validity">Valid until {{offer.validTo | date}}</p>
+          <p class="validity">
+            {{ offer.validFrom | date:'dd MMM yyyy' }} - {{ offer.validTo | date:'dd MMM yyyy' }}
+          </p>
           <div class="shop-name">Shop Partner</div>
-          <button class="btn-primary mt-3 w-100">Claim Offer</button>
+          <!-- <button class="btn-primary mt-3 w-100">Claim Offer</button> -->
         </div>
         
         <div *ngIf="offers.length === 0" class="empty-offers">
